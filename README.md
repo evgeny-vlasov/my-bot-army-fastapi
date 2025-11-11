@@ -1,4 +1,4 @@
-# My Bot Army
+# My Bot Army - FastAPI
 
 A scalable multi-bot platform for deploying AI assistants powered by Claude. Build, manage, and deploy multiple chatbots with RAG (Retrieval Augmented Generation) capabilities, each with custom knowledge bases and personalities.
 
@@ -7,40 +7,40 @@ A scalable multi-bot platform for deploying AI assistants powered by Claude. Bui
 This is a modern **FastAPI** application with PostgreSQL + pgvector for semantic search and conversation management.
 
 ```
-my-bot-army/
-├── my_bot_army/                    # Main application package
-│   ├── app/
-│   │   ├── main.py                 # FastAPI application entry point
-│   │   ├── database.py             # SQLAlchemy async setup + pgvector
-│   │   ├── core/
-│   │   │   ├── config.py           # Pydantic settings
-│   │   │   └── exceptions.py       # Error handlers
-│   │   ├── models/                 # Pydantic models (request/response)
-│   │   │   ├── bot.py
-│   │   │   ├── client.py
-│   │   │   ├── conversation.py
-│   │   │   └── document.py
-│   │   ├── schemas/                # SQLAlchemy ORM models (database)
-│   │   │   ├── bot.py
-│   │   │   ├── client.py
-│   │   │   ├── conversation.py
-│   │   │   ├── document.py
-│   │   │   └── usage.py
-│   │   ├── api/v1/                 # API endpoints
-│   │   │   ├── clients.py
-│   │   │   ├── bots.py
-│   │   │   ├── conversations.py    # Main chat endpoint
-│   │   │   ├── documents.py        # RAG knowledge base
-│   │   │   ├── widget.py           # Embeddable chat UI
-│   │   │   └── admin.py
-│   │   └── services/               # Business logic
-│   │       ├── claude_service.py   # Anthropic API integration
-│   │       ├── rag_service.py      # Vector similarity search
-│   │       └── embedding_service.py # Text embeddings
-│   └── tests/
+my-bot-army-fastapi/
+├── app/                            # Main application package
+│   ├── main.py                     # FastAPI application entry point
+│   ├── database.py                 # SQLAlchemy async setup + pgvector
+│   ├── core/
+│   │   ├── config.py               # Pydantic settings
+│   │   └── exceptions.py           # Error handlers
+│   ├── models/                     # Pydantic models (request/response)
+│   │   ├── bot.py
+│   │   ├── client.py
+│   │   ├── conversation.py
+│   │   └── document.py
+│   ├── schemas/                    # SQLAlchemy ORM models (database)
+│   │   ├── bot.py
+│   │   ├── client.py
+│   │   ├── conversation.py
+│   │   ├── document.py
+│   │   └── usage.py
+│   ├── api/v1/                     # API endpoints
+│   │   ├── clients.py
+│   │   ├── bots.py
+│   │   ├── conversations.py        # Main chat endpoint
+│   │   ├── documents.py            # RAG knowledge base
+│   │   ├── widget.py               # Embeddable chat UI
+│   │   └── admin.py
+│   └── services/                   # Business logic
+│       ├── claude_service.py       # Anthropic API integration
+│       ├── rag_service.py          # Vector similarity search
+│       └── embedding_service.py    # Text embeddings
+├── tests/                          # Test suite
 ├── requirements.txt                # Python dependencies
 ├── .env.example                    # Environment template
-└── [legacy directories]            # bots/, admin/, shared/ - older code
+├── test_setup.py                   # Database setup utility
+└── DEPLOYMENT.md                   # Deployment guide
 ```
 
 ## Tech Stack
@@ -133,8 +133,8 @@ CREATE EXTENSION vector;
 
 ```bash
 # Clone repository
-git clone https://github.com/yourusername/my-bot-army.git
-cd my-bot-army
+git clone https://github.com/yourusername/my-bot-army-fastapi.git
+cd my-bot-army-fastapi
 
 # Create virtual environment
 python3 -m venv venv
@@ -178,10 +178,10 @@ DATABASE_MAX_OVERFLOW=10
 
 ```bash
 # Development mode (auto-reload)
-uvicorn my_bot_army.app.main:app --reload --host 0.0.0.0 --port 8000
+uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
 
 # Production mode
-uvicorn my_bot_army.app.main:app --host 0.0.0.0 --port 8000 --workers 4
+uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 4
 ```
 
 Application will be available at:
@@ -373,28 +373,28 @@ WITH (lists = 100);
 
 ### Code Navigation
 
-**Entry Point**: `my_bot_army/app/main.py:27-31`
+**Entry Point**: `app/main.py`
 - FastAPI app initialization
 - CORS middleware
 - API router registration at `/api/v1`
 
-**Database Setup**: `my_bot_army/app/database.py:7-13,52-63`
+**Database Setup**: `app/database.py`
 - Async SQLAlchemy engine
 - Connection pooling
 - Auto-creates tables on startup
 - Enables pgvector extension
 
-**Chat Logic**: `my_bot_army/app/api/v1/conversations.py:166-253`
+**Chat Logic**: `app/api/v1/conversations.py`
 - Main `/conversations/chat` endpoint
 - Handles conversation state
 - Calls RAG service
 - Logs usage in background
 
-**RAG Implementation**: `my_bot_army/app/services/rag_service.py:11-102`
+**RAG Implementation**: `app/services/rag_service.py`
 - `search_similar_documents()` - vector similarity search
 - `get_context_for_query()` - retrieves and formats context
 
-**Claude Integration**: `my_bot_army/app/services/claude_service.py:14-84`
+**Claude Integration**: `app/services/claude_service.py`
 - API wrapper for Anthropic Claude
 - Handles conversation history
 - Injects RAG context into system prompt
@@ -402,21 +402,21 @@ WITH (lists = 100);
 ### Common Tasks
 
 **Add new API endpoint**:
-1. Create route in `my_bot_army/app/api/v1/{module}.py`
-2. Register router in `my_bot_army/app/api/__init__.py`
+1. Create route in `app/api/v1/{module}.py`
+2. Register router in `app/api/__init__.py`
 
 **Add new database model**:
-1. Create SQLAlchemy model in `my_bot_army/app/schemas/{name}.py`
-2. Create Pydantic model in `my_bot_army/app/models/{name}.py`
-3. Import in `my_bot_army/app/database.py:54` for auto-creation
+1. Create SQLAlchemy model in `app/schemas/{name}.py`
+2. Create Pydantic model in `app/models/{name}.py`
+3. Import in `app/database.py` for auto-creation
 
 **Modify RAG behavior**:
-- Similarity threshold: `my_bot_army/app/services/rag_service.py:88`
-- Number of results: `my_bot_army/app/services/rag_service.py:91`
-- Context formatting: `my_bot_army/app/services/rag_service.py:98-102`
+- Similarity threshold: `app/services/rag_service.py`
+- Number of results: `app/services/rag_service.py`
+- Context formatting: `app/services/rag_service.py`
 
 **Change Claude model**:
-- Default model: `my_bot_army/app/services/claude_service.py:54`
+- Default model: `app/services/claude_service.py`
 - Per-bot config: Set in bot's `config` JSONB field
 
 ### Testing
@@ -446,9 +446,9 @@ After=network.target postgresql.service
 [Service]
 Type=notify
 User=botfarm
-WorkingDirectory=/opt/my-bot-army
-Environment="PATH=/opt/my-bot-army/venv/bin"
-ExecStart=/opt/my-bot-army/venv/bin/uvicorn my_bot_army.app.main:app \
+WorkingDirectory=/opt/my-bot-army-fastapi
+Environment="PATH=/opt/my-bot-army-fastapi/venv/bin"
+ExecStart=/opt/my-bot-army-fastapi/venv/bin/uvicorn app.main:app \
   --host 0.0.0.0 \
   --port 8000 \
   --workers 4 \
@@ -480,10 +480,10 @@ WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-COPY my_bot_army/ my_bot_army/
+COPY app/ app/
 COPY .env .env
 
-CMD ["uvicorn", "my_bot_army.app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
 ```
 
 ### Using nginx (Reverse Proxy)
@@ -552,10 +552,6 @@ GET /health
   "pgvector": "0.5.0"
 }
 ```
-
-## Legacy Code
-
-The `bots/`, `admin/`, and `shared/` directories contain older Flask-based implementations. The current production system uses the FastAPI application in `my_bot_army/`. The legacy code may be useful for reference but is not actively maintained.
 
 ## Troubleshooting
 
